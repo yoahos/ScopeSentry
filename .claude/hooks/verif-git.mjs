@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const ENV = { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' };
 const run = (cmd, args, cwd, timeout = 10_000) => new Promise((done) => {
-  execFile(cmd, args, { cwd, timeout, encoding: 'utf8', windowsHide: true, env: ENV }, (error, stdout) => done(error ? null : stdout.trim()));
+  // entrée fermée : sinon « pct exec » peut rendre une sortie vide
+  const child = execFile(cmd, args, { cwd, timeout, encoding: 'utf8', windowsHide: true, env: ENV }, (error, stdout) => done(error ? null : stdout.trim()));
+  child.stdin.end();
 });
 const git = (dir, args, timeout) => run('git', args, dir, timeout);
 const same = (a, b) => resolve(a).toLowerCase() === resolve(b).toLowerCase();
